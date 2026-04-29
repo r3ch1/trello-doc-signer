@@ -19,6 +19,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_os::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations("sqlite:jusfy-signer.db", migrations)
@@ -34,8 +35,14 @@ pub fn run() {
             commands::templates::read_manifest,
             commands::templates::read_template,
             commands::templates::write_pdf_file,
+            commands::templates::write_template_file,
+            commands::templates::delete_template_file,
+            commands::templates::write_manifest,
             commands::files::read_file_bytes,
             commands::files::copy_file,
+            commands::files::export_db,
+            commands::files::import_db,
+            commands::files::get_db_path,
         ])
         .setup(|_app| Ok(()))
         .run(tauri::generate_context!())

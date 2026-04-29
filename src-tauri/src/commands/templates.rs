@@ -64,3 +64,45 @@ pub fn write_pdf_file(filename: String, bytes: Vec<u8>) -> Result<String, String
     fs::write(&path, bytes).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().to_string())
 }
+
+fn validate_filename(filename: &str) -> Result<(), String> {
+    if filename.is_empty() {
+        return Err("nome do arquivo vazio".into());
+    }
+    if filename.contains('/') || filename.contains('\\') || filename.contains("..") {
+        return Err("nome de arquivo inválido (sem barras ou ..)".into());
+    }
+    if !filename.ends_with(".txt") {
+        return Err("template deve terminar em .txt".into());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn write_template_file(filename: String, content: String) -> Result<String, String> {
+    validate_filename(&filename)?;
+    let dir = templates_dir()?;
+    let path = dir.join(&filename);
+    fs::write(&path, content).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn delete_template_file(filename: String) -> Result<(), String> {
+    validate_filename(&filename)?;
+    let dir = templates_dir()?;
+    let path = dir.join(&filename);
+    if path.exists() {
+        fs::remove_file(&path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn write_manifest(value: serde_json::Value) -> Result<(), String> {
+    let dir = templates_dir()?;
+    let path = dir.join("manifest.json");
+    let pretty = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())?;
+    fs::write(&path, pretty).map_err(|e| e.to_string())?;
+    Ok(())
+}

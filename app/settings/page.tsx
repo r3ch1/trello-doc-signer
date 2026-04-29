@@ -7,6 +7,8 @@ import { loadConfig, saveConfig } from '@/lib/config';
 import { appInit } from '@/lib/init';
 import type { AppConfig } from '@/lib/types';
 import { TrelloConfigForm } from '@/components/TrelloConfigForm';
+import { BackupRestore } from '@/components/BackupRestore';
+import { UpdateChecker } from '@/components/UpdateChecker';
 import { open } from '@tauri-apps/plugin-dialog';
 import { ImageIcon, X } from 'lucide-react';
 
@@ -130,6 +132,16 @@ export default function SettingsPage() {
             <label className="field-label">Cidade padrão (usada nos documentos)</label>
             <input className="field-input" value={cfg.app.cidade_padrao} onChange={(e) => updateApp('cidade_padrao', e.target.value)} />
           </div>
+        </section>
+
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-3">
+          <h2 className="font-semibold">Backup &amp; restauração</h2>
+          <BackupRestore />
+        </section>
+
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-3">
+          <h2 className="font-semibold">Atualizações</h2>
+          <UpdateChecker />
         </section>
 
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4 space-y-3">

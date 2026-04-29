@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "jusfy-signer",
   "version": "0.1.0",
-  "identifier": "com.tauri.dev",
+  "identifier": "systems.arb.jusfysigner",
   "build": {
     "frontendDist": "../out",
     "devUrl": "http://localhost:3000",
@@ -13,8 +13,10 @@
     "windows": [
       {
         "title": "Jusfy Signer",
-        "width": 800,
-        "height": 600,
+        "width": 1100,
+        "height": 760,
+        "minWidth": 900,
+        "minHeight": 600,
         "resizable": true,
         "fullscreen": false
       }
@@ -23,15 +25,29 @@
       "csp": null
     }
   },
+  "plugins": {
+    "updater": {
+      "active": true,
+      "endpoints": [
+        "https://github.com/SEU_USUARIO/jusfy-signer/releases/latest/download/latest.json"
+      ],
+      "dialog": false,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDExODdFRDc1RDk2MTg2QTIKUldTaWhtSFpkZTJIRVZqcXQ0LzI1dFhEL1I4VzJjL1JkSUFsWVVFek51TjNrTDkvNm9lMTRTSFQK"
+    }
+  },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["deb", "appimage"],
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "category": "Productivity",
+    "shortDescription": "Gestão de clientes e geração de documentos jurídicos.",
+    "longDescription": "Jusfy Signer ajuda advogadas a gerenciar clientes, gerar documentos a partir de templates e (em fases futuras) enviar para assinatura digital."
   }
 }

@@ -15,15 +15,32 @@ const MARGIN_BOTTOM = 56;
 const FONT_SIZE = 12;
 const LINE_HEIGHT = 16;
 
+interface Fonts {
+  regular: PDFFont;
+  bold: PDFFont;
+  italic: PDFFont;
+  boldItalic: PDFFont;
+}
+
+interface Token {
+  text: string;
+  bold: boolean;
+  italic: boolean;
+  isSpace: boolean;
+}
+
 export async function gerarPdfDeTexto(opts: GerarPdfOpts | string): Promise<Uint8Array> {
-  // Backward-compat: aceita só o texto
   const params: GerarPdfOpts = typeof opts === 'string'
     ? { texto: opts, advogada: emptyAdvogada() }
     : opts;
 
   const pdf = await PDFDocument.create();
-  const font = await pdf.embedFont(StandardFonts.TimesRoman);
-  const fontBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const fonts: Fonts = {
+    regular: await pdf.embedFont(StandardFonts.TimesRoman),
+    bold: await pdf.embedFont(StandardFonts.TimesRomanBold),
+    italic: await pdf.embedFont(StandardFonts.TimesRomanItalic),
+    boldItalic: await pdf.embedFont(StandardFonts.TimesRomanBoldItalic),
+  };
 
   let logoImage: PDFImage | null = null;
   if (params.logoBytes && params.logoBytes.byteLength > 0) {
@@ -32,56 +49,203 @@ export async function gerarPdfDeTexto(opts: GerarPdfOpts | string): Promise<Uint
 
   const headerHeight = computeHeaderHeight(params.advogada, logoImage);
   const contentTop = PAGE[1] - MARGIN_TOP - headerHeight;
-  const contentBottom = MARGIN_BOTTOM + LINE_HEIGHT; // reserva pro footer
+  const contentBottom = MARGIN_BOTTOM + LINE_HEIGHT;
 
   let page = pdf.addPage(PAGE);
   let y = contentTop;
-  drawHeader(page, params.advogada, font, fontBold, logoImage);
+  drawHeader(page, params.advogada, fonts, logoImage);
 
   const maxWidth = PAGE[0] - MARGIN_X * 2;
 
   function newPage() {
     page = pdf.addPage(PAGE);
     y = contentTop;
-    drawHeader(page, params.advogada, font, fontBold, logoImage);
+    drawHeader(page, params.advogada, fonts, logoImage);
   }
 
   const rawLines = params.texto.split('\n');
   for (const raw of rawLines) {
-    const isTitle = raw.trim().length > 0 && raw === raw.toUpperCase() && /[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(raw);
-    const f = isTitle ? fontBold : font;
+    const isTitle = isAllCapsLine(raw);
+    const runs = parseInlineRuns(raw);
+    const tokens = runsToTokens(runs);
+    if (isTitle) tokens.forEach((t) => (t.bold = true));
 
-    const wrapped = wrapLine(raw, f, maxWidth);
-    for (const segment of wrapped) {
+    const lines = wrapTokens(tokens, fonts, maxWidth);
+    if (lines.length === 0) {
+      // Linha em branco
       if (y < contentBottom) newPage();
-      page.drawText(segment, {
-        x: MARGIN_X,
-        y,
-        size: FONT_SIZE,
-        font: f,
-        color: rgb(0, 0, 0),
-      });
+      y -= LINE_HEIGHT;
+      continue;
+    }
+    for (const lineTokens of lines) {
+      if (y < contentBottom) newPage();
+      drawTokenLine(page, lineTokens, fonts, MARGIN_X, y);
       y -= LINE_HEIGHT;
     }
   }
 
-  // Footer com numeração em todas as páginas
+  // Footer com numeração
   const allPages = pdf.getPages();
   for (let i = 0; i < allPages.length; i++) {
     const p = allPages[i];
     const txt = `Página ${i + 1} de ${allPages.length}`;
-    const w = font.widthOfTextAtSize(txt, 9);
+    const w = fonts.regular.widthOfTextAtSize(txt, 9);
     p.drawText(txt, {
       x: PAGE[0] - MARGIN_X - w,
       y: MARGIN_BOTTOM - 24,
       size: 9,
-      font,
+      font: fonts.regular,
       color: rgb(0.4, 0.4, 0.4),
     });
   }
 
   return await pdf.save();
 }
+
+// =====================================================
+// Markdown leve: **bold**, *italic*, ***bolditalic***
+// =====================================================
+
+interface Run {
+  text: string;
+  bold: boolean;
+  italic: boolean;
+}
+
+function parseInlineRuns(text: string): Run[] {
+  const runs: Run[] = [];
+  let bold = false;
+  let italic = false;
+  let buf = '';
+
+  const flush = () => {
+    if (buf) {
+      runs.push({ text: buf, bold, italic });
+      buf = '';
+    }
+  };
+
+  let i = 0;
+  while (i < text.length) {
+    // Escape: \* ou \** mantém literal
+    if (text[i] === '\\' && (text[i + 1] === '*' || text[i + 1] === '_')) {
+      buf += text[i + 1];
+      i += 2;
+      continue;
+    }
+    if (text.slice(i, i + 2) === '**') {
+      flush();
+      bold = !bold;
+      i += 2;
+      continue;
+    }
+    if (text[i] === '*') {
+      flush();
+      italic = !italic;
+      i += 1;
+      continue;
+    }
+    buf += text[i];
+    i++;
+  }
+  flush();
+  return runs;
+}
+
+function runsToTokens(runs: Run[]): Token[] {
+  const out: Token[] = [];
+  for (const r of runs) {
+    const parts = r.text.split(/(\s+)/);
+    for (const p of parts) {
+      if (!p) continue;
+      out.push({
+        text: p,
+        bold: r.bold,
+        italic: r.italic,
+        isSpace: /^\s+$/.test(p),
+      });
+    }
+  }
+  return out;
+}
+
+function fontOf(t: Token, fonts: Fonts): PDFFont {
+  if (t.bold && t.italic) return fonts.boldItalic;
+  if (t.bold) return fonts.bold;
+  if (t.italic) return fonts.italic;
+  return fonts.regular;
+}
+
+function wrapTokens(tokens: Token[], fonts: Fonts, maxWidth: number): Token[][] {
+  if (tokens.length === 0) return [];
+  const lines: Token[][] = [];
+  let current: Token[] = [];
+  let currentWidth = 0;
+
+  for (const t of tokens) {
+    const w = fontOf(t, fonts).widthOfTextAtSize(t.text, FONT_SIZE);
+
+    if (t.isSpace) {
+      if (current.length === 0) continue; // omite espaço no início da linha
+      if (currentWidth + w > maxWidth) {
+        lines.push(current);
+        current = [];
+        currentWidth = 0;
+      } else {
+        current.push(t);
+        currentWidth += w;
+      }
+    } else {
+      if (currentWidth + w > maxWidth && current.length > 0) {
+        // remove trailing space, se houver
+        while (current.length && current[current.length - 1].isSpace) {
+          const last = current.pop()!;
+          currentWidth -= fontOf(last, fonts).widthOfTextAtSize(last.text, FONT_SIZE);
+        }
+        lines.push(current);
+        current = [];
+        currentWidth = 0;
+      }
+      current.push(t);
+      currentWidth += w;
+    }
+  }
+
+  if (current.length > 0) {
+    while (current.length && current[current.length - 1].isSpace) current.pop();
+    if (current.length) lines.push(current);
+  }
+  return lines;
+}
+
+function drawTokenLine(page: PDFPage, tokens: Token[], fonts: Fonts, startX: number, y: number) {
+  let x = startX;
+  for (const t of tokens) {
+    const f = fontOf(t, fonts);
+    page.drawText(t.text, {
+      x,
+      y,
+      size: FONT_SIZE,
+      font: f,
+      color: rgb(0, 0, 0),
+    });
+    x += f.widthOfTextAtSize(t.text, FONT_SIZE);
+  }
+}
+
+function isAllCapsLine(raw: string): boolean {
+  const s = raw.trim();
+  if (s.length === 0) return false;
+  // Precisa ter pelo menos uma letra
+  if (!/[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(s)) return false;
+  // Se tem qualquer letra minúscula, não é title
+  if (/[a-záéíóúâêôãõç]/.test(s)) return false;
+  return true;
+}
+
+// =====================================================
+// Header / logo
+// =====================================================
 
 function emptyAdvogada(): AdvogadaConfig {
   return {
@@ -92,14 +256,12 @@ function emptyAdvogada(): AdvogadaConfig {
 }
 
 async function embedLogo(pdf: PDFDocument, bytes: Uint8Array): Promise<PDFImage | null> {
-  // Detecta JPG vs PNG pela assinatura
   const isJpg = bytes[0] === 0xff && bytes[1] === 0xd8;
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   try {
     if (isPng) return await pdf.embedPng(buf);
     if (isJpg) return await pdf.embedJpg(buf);
-    // Tenta PNG por padrão
     return await pdf.embedPng(buf);
   } catch {
     return null;
@@ -109,14 +271,13 @@ async function embedLogo(pdf: PDFDocument, bytes: Uint8Array): Promise<PDFImage 
 function computeHeaderHeight(advogada: AdvogadaConfig, logo: PDFImage | null): number {
   const hasContent = !!(advogada.nome || advogada.oab || advogada.endereco_escritorio || logo);
   if (!hasContent) return 0;
-  return 90; // logo até 70px + padding + linha
+  return 90;
 }
 
 function drawHeader(
   page: PDFPage,
   advogada: AdvogadaConfig,
-  font: PDFFont,
-  fontBold: PDFFont,
+  fonts: Fonts,
   logo: PDFImage | null
 ) {
   const headerH = computeHeaderHeight(advogada, logo);
@@ -142,27 +303,26 @@ function drawHeader(
   let textY = top - 8;
   if (advogada.nome) {
     page.drawText(advogada.nome, {
-      x: textX, y: textY, size: 12, font: fontBold, color: rgb(0, 0, 0),
+      x: textX, y: textY, size: 12, font: fonts.bold, color: rgb(0, 0, 0),
     });
     textY -= 14;
   }
-  const oabLine = [advogada.oab && `OAB/${advogada.uf || '—'} ${advogada.oab}`].filter(Boolean).join(' · ');
+  const oabLine = advogada.oab ? `OAB/${advogada.uf || '—'} ${advogada.oab}` : '';
   if (oabLine) {
-    page.drawText(oabLine, { x: textX, y: textY, size: 10, font, color: rgb(0.2, 0.2, 0.2) });
+    page.drawText(oabLine, { x: textX, y: textY, size: 10, font: fonts.regular, color: rgb(0.2, 0.2, 0.2) });
     textY -= 12;
   }
   if (advogada.endereco_escritorio) {
     page.drawText(advogada.endereco_escritorio, {
-      x: textX, y: textY, size: 9, font, color: rgb(0.3, 0.3, 0.3),
+      x: textX, y: textY, size: 9, font: fonts.regular, color: rgb(0.3, 0.3, 0.3),
     });
     textY -= 11;
   }
   const contato = [advogada.telefone_escritorio, advogada.email_escritorio].filter(Boolean).join(' · ');
   if (contato) {
-    page.drawText(contato, { x: textX, y: textY, size: 9, font, color: rgb(0.3, 0.3, 0.3) });
+    page.drawText(contato, { x: textX, y: textY, size: 9, font: fonts.regular, color: rgb(0.3, 0.3, 0.3) });
   }
 
-  // Linha divisória
   page.drawLine({
     start: { x: MARGIN_X, y: lineY },
     end: { x: PAGE[0] - MARGIN_X, y: lineY },
@@ -171,23 +331,9 @@ function drawHeader(
   });
 }
 
-function wrapLine(line: string, f: PDFFont, maxWidth: number): string[] {
-  if (!line.trim()) return [''];
-  const words = line.split(/\s+/);
-  const out: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const test = current ? current + ' ' + w : w;
-    if (f.widthOfTextAtSize(test, FONT_SIZE) > maxWidth) {
-      if (current) out.push(current);
-      current = w;
-    } else {
-      current = test;
-    }
-  }
-  if (current) out.push(current);
-  return out;
-}
+// =====================================================
+// I/O helpers
+// =====================================================
 
 export async function salvarPdf(filename: string, bytes: Uint8Array): Promise<string> {
   const arr = Array.from(bytes);

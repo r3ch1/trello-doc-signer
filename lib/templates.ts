@@ -13,6 +13,28 @@ export async function readTemplate(arquivo: string): Promise<string> {
   return await invoke<string>('read_template', { arquivo });
 }
 
+export async function writeTemplate(filename: string, content: string): Promise<void> {
+  await invoke('write_template_file', { filename, content });
+}
+
+export async function deleteTemplate(filename: string): Promise<void> {
+  await invoke('delete_template_file', { filename });
+}
+
+export async function writeManifest(value: unknown): Promise<void> {
+  await invoke('write_manifest', { value });
+}
+
+export function slugifyId(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
 const MESES_PT = [
   'janeiro','fevereiro','março','abril','maio','junho',
   'julho','agosto','setembro','outubro','novembro','dezembro',
