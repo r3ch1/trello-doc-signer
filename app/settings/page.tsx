@@ -1,0 +1,110 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { AppShell } from '@/components/AppShell';
+import { loadConfig, saveConfig } from '@/lib/config';
+import { appInit } from '@/lib/init';
+import type { AppConfig } from '@/lib/types';
+
+export default function SettingsPage() {
+  const [cfg, setCfg] = useState<AppConfig | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      await appInit();
+      const c = await loadConfig();
+      setCfg(c);
+    })().catch((err) => toast.error(String(err)));
+  }, []);
+
+  if (!cfg) return <AppShell><div className="text-sm text-slate-500">Carregando…</div></AppShell>;
+
+  function updateAdvogada<K extends keyof AppConfig['advogada']>(k: K, v: AppConfig['advogada'][K]) {
+    setCfg((prev) => (prev ? { ...prev, advogada: { ...prev.advogada, [k]: v } } : prev));
+  }
+  function updateApp<K extends keyof AppConfig['app']>(k: K, v: AppConfig['app'][K]) {
+    setCfg((prev) => (prev ? { ...prev, app: { ...prev.app, [k]: v } } : prev));
+  }
+
+  async function salvar() {
+    if (!cfg) return;
+    setSaving(true);
+    try {
+      await saveConfig(cfg);
+      toast.success('Configuração salva.');
+    } catch (err) {
+      toast.error('Falha ao salvar configuração.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <AppShell>
+      <div className="max-w-3xl mx-auto space-y-6">
+        <header>
+          <h1 className="text-2xl font-bold">Configurações</h1>
+          <p className="text-sm text-slate-500">Device ID: <code className="text-xs">{cfg.device_id}</code></p>
+        </header>
+
+        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-3">
+          <h2 className="font-semibold">Dados da advogada</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <label className="field-label">Nome completo</label>
+              <input className="field-input" value={cfg.advogada.nome} onChange={(e) => updateAdvogada('nome', e.target.value)} />
+            </div>
+            <div>
+              <label className="field-label">OAB</label>
+              <input className="field-input" value={cfg.advogada.oab} onChange={(e) => updateAdvogada('oab', e.target.value)} />
+            </div>
+            <div>
+              <label className="field-label">UF</label>
+              <input className="field-input" maxLength={2} value={cfg.advogada.uf} onChange={(e) => updateAdvogada('uf', e.target.value.toUpperCase())} />
+            </div>
+            <div>
+              <label className="field-label">CPF</label>
+              <input className="field-input" value={cfg.advogada.cpf} onChange={(e) => updateAdvogada('cpf', e.target.value)} />
+            </div>
+            <div>
+              <label className="field-label">Telefone do escritório</label>
+              <input className="field-input" value={cfg.advogada.telefone_escritorio} onChange={(e) => updateAdvogada('telefone_escritorio', e.target.value)} />
+            </div>
+            <div className="md:col-span-2">
+              <label className="field-label">Endereço do escritório</label>
+              <input className="field-input" value={cfg.advogada.endereco_escritorio} onChange={(e) => updateAdvogada('endereco_escritorio', e.target.value)} />
+            </div>
+            <div>
+              <label className="field-label">Email do escritório</label>
+              <input className="field-input" value={cfg.advogada.email_escritorio} onChange={(e) => updateAdvogada('email_escritorio', e.target.value)} />
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-3">
+          <h2 className="font-semibold">App</h2>
+          <div>
+            <label className="field-label">Cidade padrão (usada nos documentos)</label>
+            <input className="field-input" value={cfg.app.cidade_padrao} onChange={(e) => updateApp('cidade_padrao', e.target.value)} />
+          </div>
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-2">
+          <h2 className="font-semibold">Trello</h2>
+          <p className="text-sm text-slate-500">Configuração de Trello entra na Fase 2.</p>
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-2">
+          <h2 className="font-semibold">Jusfy</h2>
+          <p className="text-sm text-slate-500">Integração com Jusfy entra na Fase 4.</p>
+        </section>
+
+        <div className="flex justify-end">
+          <button className="btn-primary" onClick={salvar} disabled={saving}>{saving ? 'Salvando…' : 'Salvar alterações'}</button>
+        </div>
+      </div>
+    </AppShell>
+  );
+}

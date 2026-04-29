@@ -1,0 +1,44 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Users, Settings as SettingsIcon, FileText } from 'lucide-react';
+
+const navItems = [
+  { href: '/', label: 'Clientes', icon: Users },
+  { href: '/templates', label: 'Templates', icon: FileText },
+  { href: '/settings', label: 'Configurações', icon: SettingsIcon },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="w-56 border-r border-slate-200 bg-white px-3 py-4 flex flex-col">
+        <div className="px-2 pb-4">
+          <h1 className="text-lg font-bold text-slate-900">Jusfy Signer</h1>
+          <p className="text-xs text-slate-500">Gestão jurídica</p>
+        </div>
+        <nav className="flex flex-col gap-1">
+          {navItems.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || (href !== '/' && pathname?.startsWith(href));
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  active ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+      <main className="flex-1 p-6 overflow-auto">{children}</main>
+    </div>
+  );
+}

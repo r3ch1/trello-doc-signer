@@ -1,0 +1,14 @@
+DECLARAÇÃO DE HIPOSSUFICIÊNCIA ECONÔMICA
+
+Eu, {{cliente.nome}}, inscrito(a) no CPF sob o nº {{cliente.cpf_cnpj}}, residente e domiciliado(a) em {{cliente.endereco_completo}}, declaro, sob as penas da lei, para fins de concessão dos benefícios da gratuidade da justiça, nos termos do art. 98 e seguintes do Código de Processo Civil e da Lei nº 1.060/50, que não possuo condições financeiras para arcar com as custas processuais e honorários advocatícios sem prejuízo do meu próprio sustento e de minha família.
+
+Declaro ainda que minha renda mensal é de {{cliente.renda_mensal}} e que minhas despesas mensais essenciais somam aproximadamente {{extras.despesas_mensais}}.
+
+Por ser expressão da verdade, firmo a presente declaração, ciente de que a falsidade desta sujeita o(a) declarante às penas previstas em lei.
+
+{{cidade}}, {{data_extenso}}.
+
+
+_______________________________________________
+{{cliente.nome}}
+DECLARANTE

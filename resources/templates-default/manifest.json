@@ -1,0 +1,30 @@
+{
+  "documentos": [
+    {
+      "id": "contrato-honorarios",
+      "nome": "Contrato de Honorários Advocatícios",
+      "arquivo": "contrato-honorarios.txt",
+      "campos_obrigatorios": ["nome", "cpf_cnpj", "endereco_completo"],
+      "variaveis_extras": [
+        { "nome": "valor_honorarios", "tipo": "moeda", "label": "Valor dos honorários" },
+        { "nome": "forma_pagamento", "tipo": "texto", "label": "Forma de pagamento" }
+      ]
+    },
+    {
+      "id": "procuracao",
+      "nome": "Procuração (Poderes Extrajudiciais)",
+      "arquivo": "procuracao.txt",
+      "campos_obrigatorios": ["nome", "cpf_cnpj", "rg", "nacionalidade", "estado_civil", "profissao", "endereco_completo"],
+      "variaveis_extras": []
+    },
+    {
+      "id": "hipossuficiencia",
+      "nome": "Declaração de Hipossuficiência Econômica",
+      "arquivo": "hipossuficiencia.txt",
+      "campos_obrigatorios": ["nome", "cpf_cnpj", "endereco_completo", "renda_mensal"],
+      "variaveis_extras": [
+        { "nome": "despesas_mensais", "tipo": "moeda", "label": "Despesas mensais" }
+      ]
+    }
+  ]
+}

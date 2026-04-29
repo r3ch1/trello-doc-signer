@@ -1,0 +1,34 @@
+CONTRATO DE PRESTAÇÃO DE SERVIÇOS ADVOCATÍCIOS
+
+CONTRATANTE: {{cliente.nome}}, {{cliente.nacionalidade}}, {{cliente.estado_civil}}, {{cliente.profissao}}, portador(a) do RG nº {{cliente.rg}} e inscrito(a) no CPF/CNPJ sob o nº {{cliente.cpf_cnpj}}, residente e domiciliado(a) em {{cliente.endereco_completo}}.
+
+CONTRATADA: {{advogada.nome}}, advogada inscrita na OAB/{{advogada.uf}} sob o nº {{advogada.oab}}, com escritório profissional em {{advogada.endereco_escritorio}}.
+
+As partes acima qualificadas têm entre si justo e contratado o presente instrumento, mediante as seguintes cláusulas e condições:
+
+CLÁUSULA 1ª — DO OBJETO
+A CONTRATADA prestará à CONTRATANTE serviços de assessoria e patrocínio jurídico, em sede administrativa e/ou judicial, para defesa de seus direitos nos termos da Lei nº 8.906/94 (Estatuto da OAB).
+
+CLÁUSULA 2ª — DOS HONORÁRIOS
+Pelos serviços prestados, a CONTRATANTE pagará à CONTRATADA o valor de {{extras.valor_honorarios}}, a serem pagos da seguinte forma: {{extras.forma_pagamento}}.
+
+CLÁUSULA 3ª — DAS OBRIGAÇÕES
+A CONTRATADA atuará com zelo e diligência, observando o sigilo profissional e os demais deveres éticos da advocacia. A CONTRATANTE compromete-se a fornecer informações verdadeiras e documentos necessários ao bom andamento dos serviços.
+
+CLÁUSULA 4ª — DO FORO
+Fica eleito o foro da comarca de {{cidade}} para dirimir quaisquer controvérsias oriundas deste contrato.
+
+E por estarem assim justas e contratadas, as partes assinam o presente instrumento.
+
+{{cidade}}, {{data_extenso}}.
+
+
+_______________________________________________
+{{cliente.nome}}
+CONTRATANTE
+
+
+_______________________________________________
+{{advogada.nome}}
+OAB/{{advogada.uf}} {{advogada.oab}}
+CONTRATADA

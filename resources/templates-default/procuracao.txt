@@ -1,0 +1,14 @@
+PROCURAÇÃO
+
+OUTORGANTE: {{cliente.nome}}, {{cliente.nacionalidade}}, {{cliente.estado_civil}}, {{cliente.profissao}}, portador(a) do RG nº {{cliente.rg}}, inscrito(a) no CPF sob o nº {{cliente.cpf_cnpj}}, residente e domiciliado(a) em {{cliente.endereco_completo}}.
+
+OUTORGADA: {{advogada.nome}}, advogada inscrita na OAB/{{advogada.uf}} sob o nº {{advogada.oab}}, com escritório profissional em {{advogada.endereco_escritorio}}.
+
+PODERES: Por este instrumento particular de procuração, o(a) OUTORGANTE nomeia e constitui sua bastante procuradora a OUTORGADA, conferindo-lhe os poderes da cláusula ad judicia et extra, em qualquer Juízo, Instância ou Tribunal, podendo propor contra quem de direito as ações cabíveis, defendê-lo nas contrárias, seguindo umas e outras até final decisão, usando os recursos legais e acompanhando-os, conferindo-lhe, ainda, poderes especiais para confessar, desistir, transigir, firmar compromissos ou acordos, receber e dar quitação, agindo em conjunto ou separadamente, podendo ainda substabelecer esta a outrem, com ou sem reservas de iguais poderes, dando tudo por bom, firme e valioso, especialmente para representá-lo(a) perante quaisquer órgãos públicos, instituições financeiras, cartórios e repartições.
+
+{{cidade}}, {{data_extenso}}.
+
+
+_______________________________________________
+{{cliente.nome}}
+OUTORGANTE

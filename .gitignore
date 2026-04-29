@@ -1,0 +1,59 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env / secrets — NUNCA comitar
+.env
+.env.*
+*.env
+!*.env.example
+secrets.json
+credentials.json
+*.pem
+*.key
+*.p12
+*.keystore
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Tauri
+/src-tauri/target/
+/src-tauri/gen/
+
+# Banco local + arquivos gerados pelo usuário (caso alguém rode com data dir custom)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/data/
+/documentos/
+config.json
+!resources/templates-default/manifest.json
