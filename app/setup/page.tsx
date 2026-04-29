@@ -6,11 +6,12 @@ import { toast } from 'sonner';
 import { loadConfig, saveConfig } from '@/lib/config';
 import { appInit } from '@/lib/init';
 import type { AppConfig } from '@/lib/types';
+import { TrelloConfigForm } from '@/components/TrelloConfigForm';
 
 export default function SetupPage() {
   const router = useRouter();
   const [cfg, setCfg] = useState<AppConfig | null>(null);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function SetupPage() {
         </div>
 
         <div className="flex gap-2 text-xs">
-          {[1, 2, 3].map((n) => (
+          {[1, 2, 3, 4].map((n) => (
             <div key={n} className={`flex-1 h-1 rounded-full ${step >= n ? 'bg-slate-900' : 'bg-slate-200'}`} />
           ))}
         </div>
@@ -125,13 +126,31 @@ export default function SetupPage() {
 
         {step === 3 && (
           <section className="space-y-3">
-            <h2 className="font-semibold">Passo 3 — Pronto!</h2>
+            <h2 className="font-semibold">Passo 3 — Trello (opcional)</h2>
             <p className="text-sm text-slate-600">
-              Os templates padrão (contrato de honorários, procuração e hipossuficiência) foram instalados em sua pasta de
-              configuração. Trello e Jusfy serão configurados nas próximas fases.
+              Conecte sua conta do Trello para sincronizar clientes entre dispositivos. Você pode pular e configurar depois em
+              Configurações.
             </p>
+            <TrelloConfigForm config={cfg} onChange={setCfg} />
             <div className="flex justify-between">
               <button className="btn-secondary" onClick={() => setStep(2)}>Voltar</button>
+              <div className="flex gap-2">
+                <button className="btn-secondary" onClick={() => setStep(4)}>Pular</button>
+                <button className="btn-primary" onClick={() => setStep(4)}>Continuar</button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {step === 4 && (
+          <section className="space-y-3">
+            <h2 className="font-semibold">Passo 4 — Pronto!</h2>
+            <p className="text-sm text-slate-600">
+              Os templates padrão (contrato de honorários, procuração e hipossuficiência) foram instalados em sua pasta de
+              configuração. A integração com Jusfy entra em fase futura.
+            </p>
+            <div className="flex justify-between">
+              <button className="btn-secondary" onClick={() => setStep(3)}>Voltar</button>
               <button className="btn-primary" onClick={finish} disabled={saving}>{saving ? 'Salvando…' : 'Finalizar'}</button>
             </div>
           </section>

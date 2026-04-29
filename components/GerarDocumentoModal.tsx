@@ -8,6 +8,7 @@ import { readManifest, readTemplate, renderTemplate } from '@/lib/templates';
 import { gerarPdfDeTexto, salvarPdf } from '@/lib/pdf';
 import { loadConfig } from '@/lib/config';
 import { createDocumento } from '@/lib/db';
+import { uploadAttachment } from '@/lib/trello';
 
 interface Props {
   cliente: Cliente;
@@ -80,6 +81,23 @@ export function GerarDocumentoModal({ cliente, open, onClose, onGenerated }: Pro
       });
 
       toast.success(`PDF gerado em ${arquivo_path}`);
+
+      // Anexa ao Trello se configurado
+      const cardId = cliente.trello_caso_card_id || cliente.trello_funil_card_id;
+      if (cfg.app.anexar_pdf_no_trello && cardId && cfg.trello.apiKey && cfg.trello.token) {
+        try {
+          await uploadAttachment(
+            { apiKey: cfg.trello.apiKey, token: cfg.trello.token },
+            cardId,
+            filename,
+            bytes
+          );
+          toast.success('PDF anexado ao card do Trello.');
+        } catch (err) {
+          toast.error('PDF salvo localmente, mas falhou ao anexar no Trello: ' + String(err));
+        }
+      }
+
       onGenerated?.();
       onClose();
     } catch (err) {

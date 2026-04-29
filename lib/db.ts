@@ -200,3 +200,236 @@ export async function setSyncStateValue(key: string, value: string): Promise<voi
     [key, value]
   );
 }
+
+// =====================================================
+// Helpers de sync
+// =====================================================
+
+export interface FieldTimestamp {
+  field_name: string;
+  updated_at_unix: number;
+}
+
+export async function getFieldTimestamps(clienteId: string): Promise<Record<string, number>> {
+  const db = await getDb();
+  const rows = await db.select<FieldTimestamp[]>(
+    'SELECT field_name, updated_at_unix FROM clientes_field_timestamps WHERE cliente_id = ?1',
+    [clienteId]
+  );
+  const out: Record<string, number> = {};
+  for (const r of rows) out[r.field_name] = r.updated_at_unix;
+  return out;
+}
+
+export async function setFieldTimestamp(
+  clienteId: string,
+  field: string,
+  tsUnix: number
+): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    `INSERT INTO clientes_field_timestamps (cliente_id, field_name, updated_at_unix)
+     VALUES (?1,?2,?3)
+     ON CONFLICT(cliente_id, field_name) DO UPDATE SET updated_at_unix = excluded.updated_at_unix`,
+    [clienteId, field, tsUnix]
+  );
+}
+
+export async function applyRemoteFieldUpdate(
+  clienteId: string,
+  field: ClienteCampoEditavel,
+  valor: string | null,
+  tsUnix: number
+): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    `UPDATE clientes SET ${field} = ?1, atualizado_em = ?2 WHERE id = ?3`,
+    [valor, nowIso(), clienteId]
+  );
+  await setFieldTimestamp(clienteId, field, tsUnix);
+}
+
+export async function setSyncStatus(
+  clienteId: string,
+  status: 'synced' | 'pending_push' | 'pending_pull' | 'conflict'
+): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    'UPDATE clientes SET sync_status = ?1 WHERE id = ?2',
+    [status, clienteId]
+  );
+}
+
+export async function setTrelloCardIds(
+  clienteId: string,
+  patch: {
+    trello_funil_card_id?: string | null;
+    trello_caso_card_id?: string | null;
+    status_atual?: string | null;
+    board_atual?: 'funil' | 'casos' | null;
+    trello_last_activity?: string | null;
+  }
+): Promise<void> {
+  const db = await getDb();
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  let i = 1;
+  for (const [k, v] of Object.entries(patch)) {
+    if (v !== undefined) {
+      sets.push(`${k} = ?${i}`);
+      params.push(v);
+      i++;
+    }
+  }
+  if (sets.length === 0) return;
+  sets.push(`atualizado_em = ?${i}`);
+  params.push(nowIso());
+  i++;
+  params.push(clienteId);
+  await db.execute(
+    `UPDATE clientes SET ${sets.join(', ')} WHERE id = ?${i}`,
+    params
+  );
+}
+
+export async function listPendingPush(): Promise<Cliente[]> {
+  const db = await getDb();
+  return await db.select<Cliente[]>(
+    `SELECT * FROM clientes WHERE sync_status = 'pending_push' ORDER BY atualizado_em ASC`
+  );
+}
+
+export async function listClientesParaTransicao(): Promise<Cliente[]> {
+  const db = await getDb();
+  return await db.select<Cliente[]>(
+    `SELECT * FROM clientes
+     WHERE board_atual = 'funil'
+       AND status_atual = 'Cliente Convertido'
+       AND trello_caso_card_id IS NULL
+       AND deleted_at IS NULL`
+  );
+}
+
+export interface SyncLogEntry {
+  id: number;
+  acao: string;
+  cliente_id: string | null;
+  campo: string | null;
+  valor_local: string | null;
+  valor_remoto: string | null;
+  vencedor: string | null;
+  detalhes: string | null;
+  criado_em: string;
+}
+
+export async function appendSyncLog(entry: {
+  acao: string;
+  cliente_id?: string | null;
+  campo?: string | null;
+  valor_local?: string | null;
+  valor_remoto?: string | null;
+  vencedor?: string | null;
+  detalhes?: unknown;
+}): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    `INSERT INTO sync_log (acao, cliente_id, campo, valor_local, valor_remoto, vencedor, detalhes)
+     VALUES (?1,?2,?3,?4,?5,?6,?7)`,
+    [
+      entry.acao,
+      entry.cliente_id ?? null,
+      entry.campo ?? null,
+      entry.valor_local ?? null,
+      entry.valor_remoto ?? null,
+      entry.vencedor ?? null,
+      entry.detalhes ? JSON.stringify(entry.detalhes) : null,
+    ]
+  );
+}
+
+export async function listSyncLog(limit = 200): Promise<SyncLogEntry[]> {
+  const db = await getDb();
+  return await db.select<SyncLogEntry[]>(
+    'SELECT * FROM sync_log ORDER BY id DESC LIMIT ?1',
+    [limit]
+  );
+}
+
+export async function listConflitosRecentesByCliente(
+  clienteId: string,
+  ultimosDias = 7
+): Promise<SyncLogEntry[]> {
+  const db = await getDb();
+  return await db.select<SyncLogEntry[]>(
+    `SELECT * FROM sync_log
+     WHERE cliente_id = ?1
+       AND vencedor IS NOT NULL
+       AND campo IS NOT NULL
+       AND criado_em >= datetime('now', ?2)
+     ORDER BY id DESC`,
+    [clienteId, `-${ultimosDias} days`]
+  );
+}
+
+export async function clienteByCardId(cardId: string): Promise<Cliente | null> {
+  const db = await getDb();
+  const rows = await db.select<Cliente[]>(
+    'SELECT * FROM clientes WHERE trello_funil_card_id = ?1 OR trello_caso_card_id = ?1 LIMIT 1',
+    [cardId]
+  );
+  return rows[0] ?? null;
+}
+
+export async function upsertClienteFromRemote(input: {
+  id: string;
+  nome: string;
+  status_atual: string | null;
+  board_atual: 'funil' | 'casos';
+  trello_funil_card_id?: string | null;
+  trello_caso_card_id?: string | null;
+  fields: Partial<Record<ClienteCampoEditavel, { valor: string; ts: number }>>;
+  closed: boolean;
+  trello_last_activity: string;
+}): Promise<void> {
+  const db = await getDb();
+  const existing = await getCliente(input.id);
+  if (!existing) {
+    await db.execute(
+      `INSERT INTO clientes
+        (id, nome, status_atual, board_atual,
+         trello_funil_card_id, trello_caso_card_id,
+         sync_status, deleted_at, trello_last_activity, criado_em, atualizado_em)
+       VALUES (?1,?2,?3,?4,?5,?6,'synced',?7,?8,?9,?9)`,
+      [
+        input.id,
+        input.nome,
+        input.status_atual,
+        input.board_atual,
+        input.trello_funil_card_id ?? null,
+        input.trello_caso_card_id ?? null,
+        input.closed ? nowIso() : null,
+        input.trello_last_activity,
+        nowIso(),
+      ]
+    );
+    for (const [campo, data] of Object.entries(input.fields)) {
+      if (!data) continue;
+      await db.execute(
+        `UPDATE clientes SET ${campo} = ?1 WHERE id = ?2`,
+        [data.valor, input.id]
+      );
+      await setFieldTimestamp(input.id, campo, data.ts);
+    }
+    // nome também tem timestamp implícito pra LWW de título
+    await setFieldTimestamp(input.id, 'nome', Math.floor(new Date(input.trello_last_activity).getTime() / 1000));
+    return;
+  }
+  // Cliente já existe — só atualiza meta-dados; campos já vêm via reconcile chamador
+  await setTrelloCardIds(existing.id, {
+    trello_funil_card_id: input.trello_funil_card_id ?? existing.trello_funil_card_id ?? null,
+    trello_caso_card_id: input.trello_caso_card_id ?? existing.trello_caso_card_id ?? null,
+    status_atual: input.status_atual,
+    board_atual: input.board_atual,
+    trello_last_activity: input.trello_last_activity,
+  });
+}

@@ -11,6 +11,7 @@ import { ClienteForm } from '@/components/ClienteForm';
 import { listClientes, createCliente, softDeleteCliente } from '@/lib/db';
 import { loadConfig } from '@/lib/config';
 import { appInit } from '@/lib/init';
+import { syncNow, refreshPendentes } from '@/lib/sync';
 import type { Cliente, Board } from '@/lib/types';
 
 export default function HomePage() {
@@ -67,6 +68,8 @@ export default function HomePage() {
       toast.success('Cliente criado.');
       setShowCreate(false);
       await reload();
+      refreshPendentes().catch(() => undefined);
+      syncNow().catch(() => undefined);
       router.push(`/cliente?id=${c.id}`);
     } catch (err) {
       toast.error('Erro ao criar cliente.');
@@ -79,6 +82,8 @@ export default function HomePage() {
     await softDeleteCliente(c.id);
     toast.success('Cliente movido para a Lixeira.');
     await reload();
+    refreshPendentes().catch(() => undefined);
+    syncNow().catch(() => undefined);
   }
 
   if (!ready) {

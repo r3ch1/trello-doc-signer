@@ -6,6 +6,7 @@ import { AppShell } from '@/components/AppShell';
 import { loadConfig, saveConfig } from '@/lib/config';
 import { appInit } from '@/lib/init';
 import type { AppConfig } from '@/lib/types';
+import { TrelloConfigForm } from '@/components/TrelloConfigForm';
 
 export default function SettingsPage() {
   const [cfg, setCfg] = useState<AppConfig | null>(null);
@@ -91,9 +92,27 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-2">
+        <section className="bg-white border border-slate-200 rounded-md p-4 space-y-3">
           <h2 className="font-semibold">Trello</h2>
-          <p className="text-sm text-slate-500">Configuração de Trello entra na Fase 2.</p>
+          <TrelloConfigForm config={cfg} onChange={setCfg} />
+          <div className="flex items-center gap-3 pt-2">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={cfg.app.auto_sync}
+                onChange={(e) => setCfg((prev) => prev ? { ...prev, app: { ...prev.app, auto_sync: e.target.checked } } : prev)}
+              />
+              Sincronizar automaticamente em background
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={cfg.app.anexar_pdf_no_trello}
+                onChange={(e) => setCfg((prev) => prev ? { ...prev, app: { ...prev.app, anexar_pdf_no_trello: e.target.checked } } : prev)}
+              />
+              Anexar PDFs gerados ao card do Trello
+            </label>
+          </div>
         </section>
 
         <section className="bg-white border border-slate-200 rounded-md p-4 space-y-2">

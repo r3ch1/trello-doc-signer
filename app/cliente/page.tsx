@@ -9,6 +9,8 @@ import { AppShell } from '@/components/AppShell';
 import { ClienteForm, type ClienteFormValues } from '@/components/ClienteForm';
 import { GerarDocumentoModal } from '@/components/GerarDocumentoModal';
 import { DocumentosHistorico } from '@/components/DocumentosHistorico';
+import { ConflictBanner } from '@/components/ConflictBanner';
+import { syncNow, refreshPendentes } from '@/lib/sync';
 import {
   getCliente,
   updateClienteFields,
@@ -72,6 +74,8 @@ function ClienteDetailPage() {
     });
     toast.success('Cliente atualizado.');
     await reload();
+    refreshPendentes().catch(() => undefined);
+    syncNow().catch(() => undefined);
   }
 
   async function handleDelete() {
@@ -138,8 +142,11 @@ function ClienteDetailPage() {
         </div>
 
         {tab === 'dados' && (
-          <div className="bg-white border border-slate-200 rounded-md p-4">
-            <ClienteForm initial={cliente} onSubmit={handleSave} submitLabel="Salvar alterações" />
+          <div className="space-y-4">
+            <ConflictBanner clienteId={cliente.id} onAfterRevert={reload} />
+            <div className="bg-white border border-slate-200 rounded-md p-4">
+              <ClienteForm initial={cliente} onSubmit={handleSave} submitLabel="Salvar alterações" />
+            </div>
           </div>
         )}
 

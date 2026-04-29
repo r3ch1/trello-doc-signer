@@ -2,16 +2,24 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Users, Settings as SettingsIcon, FileText } from 'lucide-react';
+import { useEffect } from 'react';
+import { Users, Settings as SettingsIcon, FileText, History } from 'lucide-react';
+import { SyncStatusBadge } from './SyncStatusBadge';
+import { startAutoSync } from '@/lib/sync';
 
 const navItems = [
   { href: '/', label: 'Clientes', icon: Users },
   { href: '/templates', label: 'Templates', icon: FileText },
+  { href: '/sync-log', label: 'Sincronização', icon: History },
   { href: '/settings', label: 'Configurações', icon: SettingsIcon },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    startAutoSync().catch((e) => console.warn('startAutoSync', e));
+  }, []);
 
   return (
     <div className="flex min-h-screen">
@@ -38,7 +46,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
       </aside>
-      <main className="flex-1 p-6 overflow-auto">{children}</main>
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <header className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-end">
+          <SyncStatusBadge />
+        </header>
+        <div className="flex-1 p-6 overflow-auto">{children}</div>
+      </main>
     </div>
   );
 }
