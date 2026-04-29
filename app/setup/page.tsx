@@ -23,7 +23,7 @@ export default function SetupPage() {
   }, []);
 
   if (!cfg) {
-    return <div className="p-6 text-sm text-slate-500">Carregando…</div>;
+    return <div className="p-6 text-sm text-slate-500 dark:text-slate-400">Carregando…</div>;
   }
 
   function updateAdvogada<K extends keyof AppConfig['advogada']>(k: K, v: AppConfig['advogada'][K]) {
@@ -54,23 +54,23 @@ export default function SetupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
-      <div className="w-full max-w-2xl bg-white rounded-lg shadow-sm border border-slate-200 p-6 space-y-5">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-950">
+      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-5">
         <div>
           <h1 className="text-2xl font-bold">Bem-vinda ao Jusfy Signer</h1>
-          <p className="text-sm text-slate-500">Vamos configurar seu app. Você pode ajustar tudo depois em Configurações.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Vamos configurar seu app. Você pode ajustar tudo depois em Configurações.</p>
         </div>
 
         <div className="flex gap-2 text-xs">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className={`flex-1 h-1 rounded-full ${step >= n ? 'bg-slate-900' : 'bg-slate-200'}`} />
+            <div key={n} className={`flex-1 h-1 rounded-full ${step >= n ? 'bg-slate-900 dark:bg-slate-100' : 'bg-slate-200 dark:bg-slate-700'}`} />
           ))}
         </div>
 
         {step === 1 && (
           <section className="space-y-3">
             <h2 className="font-semibold">Passo 1 — Boas-vindas</h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Esse app gerencia seus clientes, gera documentos a partir de templates e (em fases futuras) sincroniza com o
               Trello e envia para assinatura via Jusfy. Tudo é armazenado localmente no seu computador.
             </p>
@@ -127,7 +127,7 @@ export default function SetupPage() {
         {step === 3 && (
           <section className="space-y-3">
             <h2 className="font-semibold">Passo 3 — Trello (opcional)</h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Conecte sua conta do Trello para sincronizar clientes entre dispositivos. Você pode pular e configurar depois em
               Configurações.
             </p>
@@ -145,7 +145,7 @@ export default function SetupPage() {
         {step === 4 && (
           <section className="space-y-3">
             <h2 className="font-semibold">Passo 4 — Pronto!</h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Os templates padrão (contrato de honorários, procuração e hipossuficiência) foram instalados em sua pasta de
               configuração. A integração com Jusfy entra em fase futura.
             </p>

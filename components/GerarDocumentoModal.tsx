@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Modal } from './ui/Modal';
 import type { Cliente, Manifest, TemplateManifestEntry } from '@/lib/types';
 import { readManifest, readTemplate, renderTemplate } from '@/lib/templates';
-import { gerarPdfDeTexto, salvarPdf } from '@/lib/pdf';
+import { gerarPdfDeTexto, salvarPdf, readLogoBytes } from '@/lib/pdf';
 import { loadConfig } from '@/lib/config';
 import { createDocumento } from '@/lib/db';
 import { uploadAttachment } from '@/lib/trello';
@@ -67,7 +67,12 @@ export function GerarDocumentoModal({ cliente, open, onClose, onGenerated }: Pro
         extras,
       });
 
-      const bytes = await gerarPdfDeTexto(renderizado);
+      const logoBytes = await readLogoBytes(cfg.advogada.logo_path);
+      const bytes = await gerarPdfDeTexto({
+        texto: renderizado,
+        advogada: cfg.advogada,
+        logoBytes,
+      });
       const safeNome = cliente.nome.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 40);
       const filename = `${selecionado.id}_${safeNome}_${Date.now()}.pdf`;
       const arquivo_path = await salvarPdf(filename, bytes);

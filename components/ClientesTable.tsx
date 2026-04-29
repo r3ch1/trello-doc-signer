@@ -23,14 +23,14 @@ function statusBadge(c: Cliente) {
 export function ClientesTable({ clientes, onDelete }: Props) {
   if (clientes.length === 0) {
     return (
-      <div className="text-center text-sm text-slate-500 py-12 border border-dashed border-slate-300 rounded-md">
+      <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-12 border border-dashed border-slate-300 dark:border-slate-700 rounded-md">
         Nenhum cliente encontrado.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto bg-white rounded-md border border-slate-200">
+    <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800">
       <table className="table-base">
         <thead>
           <tr>
@@ -43,15 +43,15 @@ export function ClientesTable({ clientes, onDelete }: Props) {
         </thead>
         <tbody>
           {clientes.map((c) => (
-            <tr key={c.id} className="hover:bg-slate-50">
+            <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 dark:bg-slate-950">
               <td>
-                <Link href={`/cliente?id=${c.id}`} className="font-medium text-slate-900 hover:underline">
+                <Link href={`/cliente?id=${c.id}`} className="font-medium text-slate-900 dark:text-slate-100 hover:underline">
                   {c.nome}
                 </Link>
               </td>
               <td>{statusBadge(c)}</td>
-              <td className="text-slate-700">{c.telefone || '—'}</td>
-              <td className="text-slate-700">{c.email || '—'}</td>
+              <td className="text-slate-700 dark:text-slate-300">{c.telefone || '—'}</td>
+              <td className="text-slate-700 dark:text-slate-300">{c.email || '—'}</td>
               <td className="text-right">
                 <Link href={`/cliente?id=${c.id}`} className="btn-ghost text-xs">Ver</Link>
                 {onDelete && !c.deleted_at && (

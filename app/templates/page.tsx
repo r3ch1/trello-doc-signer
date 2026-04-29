@@ -31,7 +31,7 @@ export default function TemplatesPage() {
       <div className="max-w-4xl mx-auto space-y-4">
         <header>
           <h1 className="text-2xl font-bold">Templates</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Os templates são arquivos <code>.txt</code> em{' '}
             <code className="bg-slate-100 px-1.5 py-0.5 rounded">{templatesDir || '~/.config/jusfy-signer/templates'}</code>.
             Edite-os direto no editor de texto e relance o app.
@@ -39,22 +39,22 @@ export default function TemplatesPage() {
         </header>
 
         {!manifest ? (
-          <div className="text-sm text-slate-500">Carregando…</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">Carregando…</div>
         ) : (
           <div className="space-y-3">
             {manifest.documentos.map((d) => (
-              <div key={d.id} className="bg-white border border-slate-200 rounded-md p-4">
+              <div key={d.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-semibold">{d.nome}</h3>
-                    <p className="text-xs text-slate-500">{d.arquivo}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{d.arquivo}</p>
                   </div>
                 </div>
-                <div className="mt-2 text-xs text-slate-600">
+                <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">
                   <strong>Campos obrigatórios:</strong> {d.campos_obrigatorios.join(', ') || '—'}
                 </div>
                 {d.variaveis_extras.length > 0 && (
-                  <div className="mt-1 text-xs text-slate-600">
+                  <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                     <strong>Variáveis extras:</strong>{' '}
                     {d.variaveis_extras.map((v) => v.label).join(', ')}
                   </div>

@@ -23,7 +23,7 @@ import type { Cliente, DocumentoGerado } from '@/lib/types';
 
 export default function ClienteDetailPageWrapper() {
   return (
-    <Suspense fallback={<AppShell><div className="text-sm text-slate-500">Carregando…</div></AppShell>}>
+    <Suspense fallback={<AppShell><div className="text-sm text-slate-500 dark:text-slate-400">Carregando…</div></AppShell>}>
       <ClienteDetailPage />
     </Suspense>
   );
@@ -54,7 +54,7 @@ function ClienteDetailPage() {
   }, [reload]);
 
   if (!cliente) {
-    return <AppShell><div className="text-sm text-slate-500">Carregando…</div></AppShell>;
+    return <AppShell><div className="text-sm text-slate-500 dark:text-slate-400">Carregando…</div></AppShell>;
   }
 
   async function handleSave(values: ClienteFormValues) {
@@ -98,11 +98,11 @@ function ClienteDetailPage() {
       <div className="max-w-4xl mx-auto space-y-4">
         <header className="flex items-start justify-between gap-4">
           <div>
-            <Link href="/" className="text-sm text-slate-500 hover:text-slate-900 inline-flex items-center gap-1">
+            <Link href="/" className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 inline-flex items-center gap-1">
               <ArrowLeft className="h-4 w-4" /> Voltar
             </Link>
             <h1 className="text-2xl font-bold mt-2">{cliente.nome}</h1>
-            <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
               <span>{cliente.board_atual === 'casos' ? 'Caso ativo' : 'Funil'}</span>
               <span>·</span>
               <span>{cliente.status_atual ?? '—'}</span>
@@ -132,7 +132,7 @@ function ClienteDetailPage() {
           </div>
         </header>
 
-        <div className="border-b border-slate-200">
+        <div className="border-b border-slate-200 dark:border-slate-800">
           <nav className="flex gap-1">
             <TabButton active={tab === 'dados'} onClick={() => setTab('dados')}>Dados</TabButton>
             <TabButton active={tab === 'documentos'} onClick={() => setTab('documentos')}>
@@ -144,7 +144,7 @@ function ClienteDetailPage() {
         {tab === 'dados' && (
           <div className="space-y-4">
             <ConflictBanner clienteId={cliente.id} onAfterRevert={reload} />
-            <div className="bg-white border border-slate-200 rounded-md p-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-4">
               <ClienteForm initial={cliente} onSubmit={handleSave} submitLabel="Salvar alterações" />
             </div>
           </div>
@@ -168,7 +168,7 @@ function TabButton({ active, children, onClick }: { active: boolean; children: R
     <button
       onClick={onClick}
       className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-        active ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'
+        active ? 'border-slate-900 text-slate-900 dark:border-slate-100 dark:text-slate-100' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
       }`}
     >
       {children}

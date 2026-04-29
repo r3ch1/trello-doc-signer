@@ -40,14 +40,14 @@ export function ConflictBanner({ clienteId, onAfterRevert }: Props) {
       </div>
       <ul className="space-y-2 text-sm">
         {conflitos.map((e) => (
-          <li key={e.id} className="bg-white rounded border border-amber-200 p-2 flex items-start gap-3">
+          <li key={e.id} className="bg-white dark:bg-slate-900 rounded border border-amber-200 p-2 flex items-start gap-3">
             <div className="flex-1">
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-500 dark:text-slate-400">
                 <code>{e.campo}</code> alterado em{' '}
                 {format(new Date(e.criado_em), 'dd/MM HH:mm')}
               </div>
-              <div className="text-slate-700">
-                <span className="line-through text-slate-400">{e.valor_local || '(vazio)'}</span>{' '}
+              <div className="text-slate-700 dark:text-slate-300">
+                <span className="line-through text-slate-400 dark:text-slate-500">{e.valor_local || '(vazio)'}</span>{' '}
                 → <strong>{e.valor_remoto || '(vazio)'}</strong>
               </div>
             </div>

@@ -54,19 +54,19 @@ export default function SyncLogPage() {
         <header className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Histórico de sincronização</h1>
-            <p className="text-sm text-slate-500">Últimas {log.length} entradas</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Últimas {log.length} entradas</p>
           </div>
           <button className="btn-primary" onClick={handleSync}>Sincronizar agora</button>
         </header>
 
         {loading ? (
-          <div className="text-sm text-slate-500">Carregando…</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">Carregando…</div>
         ) : log.length === 0 ? (
-          <div className="text-center text-sm text-slate-500 py-12 border border-dashed border-slate-300 rounded-md">
+          <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-12 border border-dashed border-slate-300 dark:border-slate-700 rounded-md">
             Nenhuma operação de sincronização registrada ainda.
           </div>
         ) : (
-          <div className="overflow-x-auto bg-white rounded-md border border-slate-200">
+          <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-md border border-slate-200 dark:border-slate-800">
             <table className="table-base">
               <thead>
                 <tr>
@@ -83,20 +83,20 @@ export default function SyncLogPage() {
               <tbody>
                 {log.map((e) => (
                   <tr key={e.id}>
-                    <td className="text-xs text-slate-500 whitespace-nowrap">
+                    <td className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {format(new Date(e.criado_em), 'dd/MM HH:mm:ss')}
                     </td>
                     <td>
-                      <span className={`badge ${ACAO_CORES[e.acao] ?? 'bg-slate-100 text-slate-700'}`}>{e.acao}</span>
+                      <span className={`badge ${ACAO_CORES[e.acao] ?? 'bg-slate-100 text-slate-700 dark:text-slate-300'}`}>{e.acao}</span>
                     </td>
-                    <td className="text-xs text-slate-500 truncate max-w-[120px]" title={e.cliente_id ?? ''}>
+                    <td className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[120px]" title={e.cliente_id ?? ''}>
                       {e.cliente_id ? e.cliente_id.slice(0, 8) : '—'}
                     </td>
                     <td className="text-xs">{e.campo ?? '—'}</td>
-                    <td className="text-xs text-slate-600 truncate max-w-[140px]">{e.valor_local ?? '—'}</td>
-                    <td className="text-xs text-slate-600 truncate max-w-[140px]">{e.valor_remoto ?? '—'}</td>
+                    <td className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[140px]">{e.valor_local ?? '—'}</td>
+                    <td className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[140px]">{e.valor_remoto ?? '—'}</td>
                     <td className="text-xs">{e.vencedor ?? '—'}</td>
-                    <td className="text-xs text-slate-500 truncate max-w-[200px]" title={e.detalhes ?? ''}>
+                    <td className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px]" title={e.detalhes ?? ''}>
                       {e.detalhes ?? '—'}
                     </td>
                   </tr>

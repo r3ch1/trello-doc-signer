@@ -23,7 +23,7 @@ export function SyncStatusBadge() {
 
   let icon: React.ReactNode;
   let label: string;
-  let color = 'text-slate-700 bg-slate-100';
+  let color = 'text-slate-700 dark:text-slate-300 bg-slate-100';
 
   switch (state.kind) {
     case 'syncing':

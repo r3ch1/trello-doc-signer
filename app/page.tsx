@@ -87,7 +87,7 @@ export default function HomePage() {
   }
 
   if (!ready) {
-    return <div className="p-6 text-sm text-slate-500">Carregando…</div>;
+    return <div className="p-6 text-sm text-slate-500 dark:text-slate-400">Carregando…</div>;
   }
 
   return (
@@ -96,16 +96,16 @@ export default function HomePage() {
         <header className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">Clientes</h1>
-            <p className="text-sm text-slate-500">{clientes.length} cliente(s) na lista</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{clientes.length} cliente(s) na lista</p>
           </div>
           <button className="btn-primary" onClick={() => setShowCreate(true)}>
             <Plus className="h-4 w-4" /> Novo cliente
           </button>
         </header>
 
-        <div className="flex gap-3 items-center bg-white border border-slate-200 rounded-md p-3">
+        <div className="flex gap-3 items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md p-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               className="field-input pl-9"
               placeholder="Buscar por nome, CPF, telefone ou email…"

@@ -34,6 +34,8 @@ pub fn run() {
             commands::templates::read_manifest,
             commands::templates::read_template,
             commands::templates::write_pdf_file,
+            commands::files::read_file_bytes,
+            commands::files::copy_file,
         ])
         .setup(|_app| Ok(()))
         .run(tauri::generate_context!())

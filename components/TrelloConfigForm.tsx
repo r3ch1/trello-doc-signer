@@ -172,7 +172,7 @@ export function TrelloConfigForm({ config, onChange }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2">
+      <div className="rounded-md bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2">
         <ExternalLink className="h-4 w-4 mt-0.5 shrink-0" />
         <div>
           Gere a API key em <code>https://trello.com/power-ups/admin</code> e o token em{' '}
@@ -287,12 +287,12 @@ function ListaMapeamento({
   onChange: (slot: string, id: string) => void;
 }) {
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-md p-3 space-y-2">
+    <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-md p-3 space-y-2">
       <h3 className="text-sm font-semibold">{titulo}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
         {defs.map((def) => (
           <div key={def.key} className="flex items-center gap-2">
-            <span className="text-xs w-44 text-slate-600">{def.label}</span>
+            <span className="text-xs w-44 text-slate-600 dark:text-slate-400">{def.label}</span>
             <select
               className="field-input flex-1"
               value={valores[def.key] || ''}
